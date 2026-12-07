@@ -26,6 +26,10 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+        protected $attributes = [
+        'weekly_recap' => true,
+    ];
+
     protected function casts(): array
     {
         return [
