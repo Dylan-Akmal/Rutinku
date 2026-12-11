@@ -3,6 +3,8 @@
 use App\Http\Controllers\Api\Auth\LoginController;
 use App\Http\Controllers\Api\Auth\LogoutController;
 use App\Http\Controllers\Api\Auth\RegisterController;
+use App\Http\Controllers\Api\CheckIns\DeleteCheckInController;
+use App\Http\Controllers\Api\CheckIns\SaveCheckInController;
 use App\Http\Controllers\Api\Habits\ArchiveHabitController;
 use App\Http\Controllers\Api\Habits\CreateHabitController;
 use App\Http\Controllers\Api\Habits\DeleteHabitController;
@@ -15,6 +17,7 @@ use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
 use App\Http\Controllers\Api\Me\UpdateProfileController;
 use Illuminate\Support\Facades\Route;
+
 
 Route::get('/health', HealthController::class);
 
@@ -38,5 +41,7 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::delete('/{habit}', DeleteHabitController::class)->whereNumber('habit');
         Route::post('/{habit}/archive', ArchiveHabitController::class)->whereNumber('habit');
         Route::post('/{habit}/restore', RestoreHabitController::class)->whereNumber('habit');
+        Route::put('/{habit}/check-ins/{date}', SaveCheckInController::class)->whereNumber('habit');
+        Route::delete('/{habit}/check-ins/{date}', DeleteCheckInController::class)->whereNumber('habit');
     });
 });
