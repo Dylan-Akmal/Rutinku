@@ -18,6 +18,8 @@ use App\Http\Controllers\Api\Me\UpdatePasswordController;
 use App\Http\Controllers\Api\Me\UpdateProfileController;
 use App\Http\Controllers\Api\TodayController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\Api\Habits\HabitHeatmapController;
+use App\Http\Controllers\Api\Reports\MonthlyReportController;
 
 
 Route::get('/health', HealthController::class);
@@ -44,7 +46,9 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::post('/{habit}/restore', RestoreHabitController::class)->whereNumber('habit');
         Route::put('/{habit}/check-ins/{date}', SaveCheckInController::class)->whereNumber('habit');
         Route::delete('/{habit}/check-ins/{date}', DeleteCheckInController::class)->whereNumber('habit');
+        Route::get('/{habit}/heatmap', HabitHeatmapController::class)->whereNumber('habit');
     });
 
     Route::get('/today', TodayController::class);
+    Route::get('/reports/monthly', MonthlyReportController::class);
 });
