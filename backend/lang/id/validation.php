@@ -54,6 +54,7 @@ return [
         'email' => 'email',
         'password' => 'kata sandi',
         'current_password' => 'kata sandi lama',
+        'date' => 'tanggal',
         'device_name' => 'nama perangkat',
         'weekly_recap' => 'rekap mingguan',
         'emoji' => 'emoji',
