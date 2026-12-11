@@ -236,4 +236,124 @@ class StreakCalculatorTest extends TestCase
         $this->assertSame(31, $stats['longest_streak']);
         $this->assertSame(0, $stats['completion_rate']); // 11 Nov - 9 Des: tidak ada yang selesai
     }
+    private function statuses(array $days): array
+    {
+        return array_column($days, 'status', 'date');
+    }
+
+    public function test_heatmap_statuses_for_weekdays_habit(): void
+    {
+        // Jadwal Sen, Rab, Jum, mulai Kamis 3. Selesai Jum 4 dan Sel 8 (tambahan di hari tidak terjadwal).
+        $habit = $this->habit([
+            'frequency_type' => Habit::FREQ_WEEKDAYS,
+            'days_of_week' => [1, 3, 5],
+            'start_date' => '2026-12-03',
+        ]);
+
+        $days = $this->calculator->heatmap(
+            $habit,
+            $this->done(['2026-12-04', '2026-12-08']),
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-12'),
+            CarbonImmutable::parse('2026-12-10'),
+        );
+
+        $this->assertSame([
+            '2026-12-01' => 'before_start',
+            '2026-12-02' => 'before_start',
+            '2026-12-03' => 'rest',
+            '2026-12-04' => 'done',
+            '2026-12-05' => 'rest',
+            '2026-12-06' => 'rest',
+            '2026-12-07' => 'missed',
+            '2026-12-08' => 'done',
+            '2026-12-09' => 'missed',
+            '2026-12-10' => 'rest',
+            '2026-12-11' => 'future',
+            '2026-12-12' => 'future',
+        ], $this->statuses($days));
+    }
+
+    public function test_heatmap_marks_partial_and_pending(): void
+    {
+        $days = $this->calculator->heatmap(
+            $this->habit(['target_count' => 8]),
+            ['2026-12-09' => 3],
+            CarbonImmutable::parse('2026-12-08'),
+            CarbonImmutable::parse('2026-12-11'),
+            CarbonImmutable::parse('2026-12-10'),
+        );
+
+        $this->assertSame([
+            '2026-12-08' => 'missed',
+            '2026-12-09' => 'partial',
+            '2026-12-10' => 'pending',
+            '2026-12-11' => 'future',
+        ], $this->statuses($days));
+        $this->assertSame(3, $days[1]['count']);
+    }
+
+    public function test_heatmap_weekly_empty_days_are_rest(): void
+    {
+        $habit = $this->habit(['frequency_type' => Habit::FREQ_TIMES_PER_WEEK, 'times_per_week' => 3]);
+
+        $days = $this->calculator->heatmap(
+            $habit,
+            $this->done(['2026-12-08']),
+            CarbonImmutable::parse('2026-12-07'),
+            CarbonImmutable::parse('2026-12-10'),
+            CarbonImmutable::parse('2026-12-10'),
+        );
+
+        $this->assertSame([
+            '2026-12-07' => 'rest',
+            '2026-12-08' => 'done',
+            '2026-12-09' => 'rest',
+            '2026-12-10' => 'pending',
+        ], $this->statuses($days));
+    }
+
+    public function test_period_for_daily_habit(): void
+    {
+        $period = $this->calculator->period(
+            $this->habit(),
+            $this->done([
+                '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04',
+                '2026-12-06', '2026-12-07', '2026-12-08', '2026-12-09',
+            ]),
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-31'),
+            CarbonImmutable::parse('2026-12-10'),
+        );
+
+        $this->assertSame([
+            'unit' => 'day',
+            'scheduled' => 9,
+            'completed' => 8,
+            'rate' => 89,
+            'completed_days' => 8,
+        ], $period);
+    }
+
+    public function test_period_for_weekly_habit_counts_weeks_by_their_monday(): void
+    {
+        // Minggu 30 Nov - 6 Des masuk November. Desember hanya memuat minggu Senin 7 (sedang berjalan, sudah tercapai).
+        $habit = $this->habit(['frequency_type' => Habit::FREQ_TIMES_PER_WEEK, 'times_per_week' => 3]);
+
+        $period = $this->calculator->period(
+            $habit,
+            $this->done(['2026-12-01', '2026-12-03', '2026-12-05', '2026-12-07', '2026-12-08', '2026-12-09']),
+            CarbonImmutable::parse('2026-12-01'),
+            CarbonImmutable::parse('2026-12-31'),
+            CarbonImmutable::parse('2026-12-10'),
+        );
+
+        $this->assertSame([
+            'unit' => 'week',
+            'scheduled' => 1,
+            'completed' => 1,
+            'rate' => 100,
+            'completed_days' => 6,
+        ], $period);
+    }
 }
