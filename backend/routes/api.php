@@ -16,6 +16,7 @@ use App\Http\Controllers\Api\HealthController;
 use App\Http\Controllers\Api\Me\ShowProfileController;
 use App\Http\Controllers\Api\Me\UpdatePasswordController;
 use App\Http\Controllers\Api\Me\UpdateProfileController;
+use App\Http\Controllers\Api\TodayController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -44,4 +45,6 @@ Route::middleware('auth:sanctum')->group(function () {
         Route::put('/{habit}/check-ins/{date}', SaveCheckInController::class)->whereNumber('habit');
         Route::delete('/{habit}/check-ins/{date}', DeleteCheckInController::class)->whereNumber('habit');
     });
+
+    Route::get('/today', TodayController::class);
 });
