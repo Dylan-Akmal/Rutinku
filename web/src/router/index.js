@@ -1,0 +1,67 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import AppLayout from '@/layouts/AppLayout.vue'
+import { useAuthStore } from '@/stores/auth'
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes: [
+    {
+      path: '/masuk',
+      name: 'login',
+      component: () => import('@/pages/AuthPage.vue'),
+      props: { mode: 'login' },
+      meta: { guest: true, title: 'Masuk' },
+    },
+    {
+      path: '/daftar',
+      name: 'register',
+      component: () => import('@/pages/AuthPage.vue'),
+      props: { mode: 'register' },
+      meta: { guest: true, title: 'Daftar' },
+    },
+    {
+      path: '/',
+      component: AppLayout,
+      meta: { auth: true },
+      children: [
+        {
+          path: '',
+          name: 'today',
+          component: () => import('@/pages/TodayPage.vue'),
+          meta: { title: 'Hari Ini' },
+        },
+      ],
+    },
+    { path: '/:pathMatch(.*)*', redirect: '/' },
+  ],
+})
+
+router.beforeEach(async (to) => {
+  const auth = useAuthStore()
+  const needsAuth = to.matched.some((record) => record.meta.auth)
+
+  if (needsAuth && !auth.isLoggedIn) {
+    return { name: 'login', query: { redirect: to.fullPath } }
+  }
+
+  if (to.meta.guest && auth.isLoggedIn) {
+    return { name: 'today' }
+  }
+
+  if (needsAuth) {
+    try {
+      await auth.fetchMe()
+    } catch {
+      // Token tidak berlaku: sesi sudah dibersihkan oleh interceptor.
+      if (!auth.isLoggedIn) {
+        return { name: 'login' }
+      }
+    }
+  }
+})
+
+router.afterEach((to) => {
+  document.title = to.meta.title ? `${to.meta.title} · Rutinku` : 'Rutinku'
+})
+
+export default router
