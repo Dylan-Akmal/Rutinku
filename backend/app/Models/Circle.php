@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -40,9 +41,17 @@ class Circle extends Model
             ->withPivot('shared_at');
     }
 
+    /**
+     * Hanya lingkaran tempat user menjadi anggota. Selain itu dianggap tidak ada (404).
+     */
+    public function scopeForMember(Builder $query, User $user): Builder
+    {
+        return $query->whereHas('members', fn (Builder $members) => $members->whereKey($user->id));
+    }
+
     public function isOwnedBy(User $user): bool
     {
-        return $this->owner_id === $user->id;
+        return (int) $this->owner_id === (int) $user->id;
     }
 
     public function hasMember(User $user): bool
