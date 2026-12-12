@@ -36,6 +36,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
             'weekly_recap' => 'boolean',
+            'last_recap_week' => 'date',
         ];
     }
 
