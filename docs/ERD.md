@@ -18,6 +18,7 @@ erDiagram
         varchar email UK
         varchar password
         boolean weekly_recap
+        date last_recap_week
         timestamp email_verified_at
         varchar remember_token
         timestamp created_at
@@ -86,6 +87,7 @@ Tabel bawaan Laravel dengan satu kolom tambahan.
 | Kolom | Tipe | Keterangan |
 |---|---|---|
 | weekly_recap | boolean, bawaan `true` | Menerima email rekap mingguan atau tidak |
+| last_recap_week | date, nullable | Senin dari minggu terakhir yang rekapnya sudah dikirim, mencegah email ganda |
 
 ### habits
 
