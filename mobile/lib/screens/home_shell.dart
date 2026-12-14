@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/auth_state.dart';
 import 'account_screen.dart';
 import 'placeholder_screen.dart';
+import 'today_screen.dart';
 
 /// Kerangka utama setelah masuk: tiga tab dengan navigasi bawah.
 class HomeShell extends StatefulWidget {
@@ -20,11 +21,7 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final pages = [
-      const PlaceholderScreen(
-        title: 'Hari Ini',
-        icon: Icons.today_rounded,
-        message: 'Daftar kebiasaan hari ini akan tampil di sini.',
-      ),
+      TodayScreen(auth: widget.auth),
       const PlaceholderScreen(
         title: 'Lingkaran',
         icon: Icons.groups_rounded,
