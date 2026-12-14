@@ -37,3 +37,13 @@ export function streakLabel(count, unit) {
 export function tint(hex, alpha = '1F') {
   return `${hex}${alpha}`
 }
+
+const MONTHS_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+export function monthShort(monthIndex) {
+  return MONTHS_SHORT[monthIndex]
+}
+
+export function formatShortDate(value) {
+  return new Intl.DateTimeFormat('id-ID', { day: 'numeric', month: 'long', year: 'numeric' }).format(parseDate(value))
+}
