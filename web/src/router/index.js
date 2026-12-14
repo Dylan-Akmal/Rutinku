@@ -42,6 +42,12 @@ const router = createRouter({
           component: () => import('@/pages/HabitDetailPage.vue'),
           meta: { title: 'Detail Kebiasaan', nav: 'habits' },
         },
+        {
+          path: 'laporan',
+          name: 'reports',
+          component: () => import('@/pages/ReportPage.vue'),
+          meta: { title: 'Laporan' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
