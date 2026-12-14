@@ -16,6 +16,7 @@ const navItems = [
   { name: 'today', label: 'Hari Ini', icon: '☀️' },
   { name: 'habits', label: 'Kebiasaan', icon: '📋' },
   { name: 'reports', label: 'Laporan', icon: '📊' },
+  { name: 'circles', label: 'Lingkaran', icon: '👥' },
 ]
 
 async function logout() {

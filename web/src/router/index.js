@@ -48,6 +48,18 @@ const router = createRouter({
           component: () => import('@/pages/ReportPage.vue'),
           meta: { title: 'Laporan' },
         },
+        {
+          path: 'lingkaran',
+          name: 'circles',
+          component: () => import('@/pages/CirclesPage.vue'),
+          meta: { title: 'Lingkaran' },
+        },
+        {
+          path: 'lingkaran/:id(\\d+)',
+          name: 'circle-detail',
+          component: () => import('@/pages/CircleDetailPage.vue'),
+          meta: { title: 'Detail Lingkaran', nav: 'circles' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
