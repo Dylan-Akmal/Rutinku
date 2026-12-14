@@ -1,30 +1,56 @@
-// This is a basic Flutter widget test.
-//
-// To perform an interaction with a widget in your test, use the WidgetTester
-// utility in the flutter_test package. For example, you can send tap and scroll
-// gestures. You can also use WidgetTester to find child widgets in the widget
-// tree, read text, and verify that the values of widget properties are correct.
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-
-import 'package:rutinku/main.dart';
+import 'package:rutinku/models/user.dart';
+import 'package:rutinku/screens/login_screen.dart';
+import 'package:rutinku/services/api_client.dart';
+import 'package:rutinku/state/auth_state.dart';
+import 'package:rutinku/theme.dart';
+import 'package:rutinku/utils/format.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
-  testWidgets('Counter increments smoke test', (WidgetTester tester) async {
-    // Build our app and trigger a frame.
-    await tester.pumpWidget(const MyApp());
+  setUp(() => SharedPreferences.setMockInitialValues({}));
 
-    // Verify that our counter starts at 0.
-    expect(find.text('0'), findsOneWidget);
-    expect(find.text('1'), findsNothing);
+  testWidgets('tombol akun demo mengisi email dan kata sandi', (tester) async {
+    final auth = AuthState(ApiClient());
+    await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: LoginScreen(auth: auth)));
 
-    // Tap the '+' icon and trigger a frame.
-    await tester.tap(find.byIcon(Icons.add));
+    expect(find.text('Masuk'), findsOneWidget);
+
+    await tester.tap(find.text('Isi akun demo'));
     await tester.pump();
 
-    // Verify that our counter has incremented.
-    expect(find.text('0'), findsNothing);
-    expect(find.text('1'), findsOneWidget);
+    final fields = tester.widgetList<TextField>(find.byType(TextField)).toList();
+    expect(fields[0].controller!.text, 'leeah@rutinku.test');
+    expect(fields[1].controller!.text, 'rahasia123');
+  });
+
+  testWidgets('mode daftar menampilkan kolom nama dan konfirmasi', (tester) async {
+    final auth = AuthState(ApiClient());
+    await tester.pumpWidget(MaterialApp(theme: buildAppTheme(), home: LoginScreen(auth: auth)));
+
+    await tester.tap(find.text('Belum punya akun? Daftar'));
+    await tester.pump();
+
+    expect(find.byType(TextField), findsNWidgets(4));
+    expect(find.text('Isi akun demo'), findsNothing);
+  });
+
+  test('User.fromJson membaca data dari API', () {
+    final user = User.fromJson({
+      'id': 1,
+      'name': 'Leeah',
+      'email': 'leeah@rutinku.test',
+      'weekly_recap': false,
+    });
+
+    expect(user.name, 'Leeah');
+    expect(user.weeklyRecap, isFalse);
+  });
+
+  test('initials mengambil dua huruf awal nama', () {
+    expect(initials('Dylan Akmal Adi'), 'DA');
+    expect(initials('leeah'), 'L');
+    expect(initials('   '), '?');
   });
 }
