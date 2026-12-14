@@ -60,6 +60,12 @@ const router = createRouter({
           component: () => import('@/pages/CircleDetailPage.vue'),
           meta: { title: 'Detail Lingkaran', nav: 'circles' },
         },
+        {
+          path: 'profil',
+          name: 'profile',
+          component: () => import('@/pages/ProfilePage.vue'),
+          meta: { title: 'Profil' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },
