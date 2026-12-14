@@ -30,6 +30,12 @@ const router = createRouter({
           component: () => import('@/pages/TodayPage.vue'),
           meta: { title: 'Hari Ini' },
         },
+        {
+          path: 'kebiasaan',
+          name: 'habits',
+          component: () => import('@/pages/HabitsPage.vue'),
+          meta: { title: 'Kebiasaan' },
+        },
       ],
     },
     { path: '/:pathMatch(.*)*', redirect: '/' },

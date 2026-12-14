@@ -8,6 +8,7 @@ const router = useRouter()
 // Menu lain ditambahkan seiring halaman selesai dibuat.
 const navItems = [
   { name: 'today', label: 'Hari Ini', icon: '☀️' },
+  { name: 'habits', label: 'Kebiasaan', icon: '📋' },
 ]
 
 async function logout() {
