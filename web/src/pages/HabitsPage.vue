@@ -164,7 +164,10 @@ onMounted(load)
         </span>
 
         <div class="min-w-0 flex-1">
-          <p class="truncate font-bold text-slate-900">{{ habit.name }}</p>
+            <RouterLink
+            :to="{ name: 'habit-detail', params: { id: habit.id } }"
+            class="block truncate font-bold text-slate-900 hover:text-brand-600"
+          >{{ habit.name }}</RouterLink>
           <p class="text-xs text-slate-500">
             {{ frequencyLabel(habit) }} · {{ goalLabel(habit) }}
             <template v-if="habit.reminder_time"> · ⏰ {{ habit.reminder_time }}</template>

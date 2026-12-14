@@ -118,7 +118,10 @@ onMounted(load)
             >{{ item.emoji }}</span>
 
             <div class="min-w-0 flex-1">
-              <h2 class="truncate font-bold text-slate-900">{{ item.name }}</h2>
+              <RouterLink
+                :to="{ name: 'habit-detail', params: { id: item.id } }"
+                class="block truncate font-bold text-slate-900 hover:text-brand-600"
+              >{{ item.name }}</RouterLink>
               <p class="text-xs text-slate-500">
                 {{ frequencyLabel(item) }}
                 <template v-if="item.progress.this_week">
