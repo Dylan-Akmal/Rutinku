@@ -1,9 +1,15 @@
 <script setup>
-import { RouterLink, RouterView, useRouter } from 'vue-router'
+import { RouterLink, RouterView, useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 
 const auth = useAuthStore()
 const router = useRouter()
+const route = useRoute()
+
+// Halaman turunan (misalnya detail kebiasaan) tetap menyalakan menu induknya.
+function isActive(name) {
+  return route.name === name || route.meta.nav === name
+}
 
 // Menu lain ditambahkan seiring halaman selesai dibuat.
 const navItems = [
@@ -37,8 +43,8 @@ async function logout() {
           v-for="item in navItems"
           :key="item.name"
           :to="{ name: item.name }"
-          class="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-100"
-          exact-active-class="bg-brand-50! text-brand-700!"
+          class="flex items-center gap-3 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-semibold transition"
+          :class="isActive(item.name) ? 'bg-brand-50 text-brand-700' : 'text-slate-600 hover:bg-slate-100'"
         >
           <span aria-hidden="true">{{ item.icon }}</span>
           {{ item.label }}
