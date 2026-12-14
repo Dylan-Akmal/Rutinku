@@ -41,7 +41,7 @@ jobs:
           VITE_API_URL: https://api.rutinku.test/api
 
       - name: Upload hasil build
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: rutinku-web-dist
           path: web/dist
