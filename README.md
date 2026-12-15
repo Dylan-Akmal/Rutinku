@@ -1,26 +1,56 @@
 # Rutinku
 
 [![Backend Tests](https://github.com/Dylan-Akmal/Rutinku/actions/workflows/backend-tests.yml/badge.svg)](https://github.com/Dylan-Akmal/Rutinku/actions/workflows/backend-tests.yml)
+[![Web Build](https://github.com/Dylan-Akmal/Rutinku/actions/workflows/web-build.yml/badge.svg)](https://github.com/Dylan-Akmal/Rutinku/actions/workflows/web-build.yml)
+[![Mobile Checks](https://github.com/Dylan-Akmal/Rutinku/actions/workflows/mobile-checks.yml/badge.svg)](https://github.com/Dylan-Akmal/Rutinku/actions/workflows/mobile-checks.yml)
 
-Rutinku membantu membangun kebiasaan baik lewat pencatatan harian, streak, statistik, dan **Lingkaran**, yaitu kelompok kecil teman yang saling melihat progres kebiasaan yang sengaja dibagikan.
+Rutinku membantu membangun kebiasaan baik lewat pencatatan harian, streak, statistik, pengingat, dan **Lingkaran**, yaitu kelompok kecil teman yang saling melihat progres kebiasaan yang sengaja dibagikan. Satu backend Laravel melayani aplikasi web Vue 3 dan aplikasi Android Flutter.
 
 | Komponen | Teknologi | Folder |
 |---|---|---|
-| Backend API | Laravel 12, Sanctum, MySQL | `backend` |
-| Aplikasi web | Vue 3, Vite, Tailwind CSS, Pinia | `web` |
-| Aplikasi mobile | Flutter | `mobile` |
+| Backend API | Laravel 12, Sanctum, MySQL | [`backend`](backend) |
+| Aplikasi web | Vue 3, Vite, Tailwind CSS v4, Pinia, Vue Router | [`web`](web) |
+| Aplikasi mobile | Flutter 3.41 (Android), notifikasi lokal | [`mobile`](mobile) |
 
 Dokumen perancangan: [SRS](docs/SRS.md) · [ERD](docs/ERD.md)
+
+## Tampilan
+
+### Web
+
+| Hari Ini | Detail kebiasaan dan heatmap setahun |
+|---|---|
+| ![Halaman Hari Ini](docs/screenshots/web-hari-ini.png) | ![Detail kebiasaan dengan heatmap](docs/screenshots/web-detail-kebiasaan.png) |
+| **Laporan bulanan** | **Lingkaran** |
+| ![Laporan bulanan](docs/screenshots/web-laporan.png) | ![Detail lingkaran](docs/screenshots/web-lingkaran.png) |
+
+### Mobile
+
+| Hari Ini | Lingkaran | Pengingat |
+|---|---|---|
+| <img src="docs/screenshots/mobile-hari-ini.png" alt="Layar Hari Ini di Android" width="260"> | <img src="docs/screenshots/mobile-lingkaran.png" alt="Detail lingkaran di Android" width="260"> | <img src="docs/screenshots/mobile-pengingat.png" alt="Notifikasi pengingat di Android" width="260"> |
 
 ## Fitur
 
 - Kebiasaan jenis centang (selesai atau belum) dan hitungan (misalnya 8 gelas air), dengan frekuensi setiap hari, hari tertentu, atau sekian kali per minggu
 - Check-in untuk hari ini dan susulan sampai dua hari ke belakang, aman dikirim ulang tanpa tercatat ganda
 - Streak harian yang melewati hari tidak terjadwal, streak mingguan untuk frekuensi per minggu, streak terpanjang, dan persentase keberhasilan
-- Layar Hari Ini, heatmap setahun per kebiasaan, dan laporan bulanan
-- Lingkaran dengan kode undangan: anggota hanya melihat kebiasaan yang dibagikan, tanpa catatan pribadi
+- Layar Hari Ini, heatmap setahun per kebiasaan bergaya grafik kontribusi GitHub, dan laporan bulanan dengan grafik harian
+- Lingkaran dengan kode undangan: anggota hanya melihat kebiasaan yang dibagikan, tanpa catatan pribadi atau jam pengingat
+- Pengingat lokal di Android sesuai jam setiap kebiasaan, tetap muncul walaupun aplikasi ditutup
 - Email rekap mingguan otomatis setiap Senin pukul 07.00 WIB
 - Seluruh tanggal mengikuti zona waktu Asia/Jakarta dan pesan kesalahan berbahasa Indonesia
+
+## Arsitektur
+
+```
+ Vue 3 (web)  ─┐
+               ├──  REST API Laravel 12 + Sanctum  ──  MySQL
+ Flutter (HP) ─┘         │
+                         └── StreakCalculator: satu sumber aturan streak, heatmap, dan laporan
+```
+
+Status setiap hari (selesai, sebagian, terlewat, tidak terjadwal) dihitung di backend oleh `StreakCalculator`. Web dan mobile hanya menampilkannya, sehingga aturan streak cukup ditulis dan diuji di satu tempat. Pengingat dijadwalkan di perangkat Android dari data jam pengingat milik backend, sedangkan rekap mingguan dikirim oleh scheduler Laravel.
 
 ## Menjalankan backend
 
@@ -61,13 +91,40 @@ Semua akun memakai kata sandi `rahasia123`.
 | `dylan@rutinku.test` | 2 kebiasaan, anggota Teman Kos |
 | `bima@rutinku.test` | 1 kebiasaan, anggota Teman Kos |
 
-### Tes
+## Menjalankan web
+
+Kebutuhan: Node.js 20.19+ (disarankan 22).
 
 ```bash
-php artisan test
+cd web
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-158 tes fitur dan unit, memakai database `rutinku_test`. Logika streak diuji dengan skenario kalender dan waktu yang dibekukan (`Carbon::setTestNow`), termasuk pergantian hari tepat setelah tengah malam WIB.
+Buka `http://localhost:5173`, lalu klik **Isi akun demo** di halaman Masuk. Panduan lengkap ada di [web/README.md](web/README.md).
+
+## Menjalankan mobile
+
+Kebutuhan: Flutter 3.41.9 dan emulator atau HP Android.
+
+```bash
+cd mobile
+flutter pub get
+flutter run
+```
+
+Dari emulator, backend di laptop diakses lewat `http://10.0.2.2:8000/api`. Untuk HP fisik, alamatnya bisa diganti dengan `--dart-define=API_BASE_URL=...`. Panduan lengkap, termasuk pengaturan pengingat, ada di [mobile/README.md](mobile/README.md).
+
+## Tes dan CI
+
+| Bagian | Perintah | Cakupan |
+|---|---|---|
+| Backend | `php artisan test` | 158 tes fitur dan unit dengan database `rutinku_test`. Logika streak diuji dengan waktu yang dibekukan (`Carbon::setTestNow`), termasuk pergantian hari tepat setelah tengah malam WIB |
+| Web | `npm run build` | Build produksi Vite |
+| Mobile | `flutter analyze` dan `flutter test` | 16 tes untuk layar masuk, pembacaan data API, jadwal pengingat, dan util format |
+
+Ketiganya berjalan otomatis di GitHub Actions setiap ada perubahan di folder masing-masing.
 
 ## Endpoint API
 
