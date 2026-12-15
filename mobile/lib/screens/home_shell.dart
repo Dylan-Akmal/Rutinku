@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import '../state/auth_state.dart';
 import '../state/reminder_state.dart';
 import 'account_screen.dart';
-import 'placeholder_screen.dart';
+import 'circles_screen.dart';
 import 'today_screen.dart';
 
 /// Kerangka utama setelah masuk: tiga tab dengan navigasi bawah.
@@ -31,11 +31,7 @@ class _HomeShellState extends State<HomeShell> {
   Widget build(BuildContext context) {
     final pages = [
       TodayScreen(auth: widget.auth),
-      const PlaceholderScreen(
-        title: 'Lingkaran',
-        icon: Icons.groups_rounded,
-        message: 'Progres teman di lingkaranmu akan tampil di sini.',
-      ),
+      CirclesScreen(auth: widget.auth),
       AccountScreen(auth: widget.auth, reminders: widget.reminders),
     ];
 
